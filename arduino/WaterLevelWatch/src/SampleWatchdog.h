@@ -2,36 +2,46 @@
 #define LORD_SUMI_WATERLEVEL_SAMPLE_WATCHDOG_H
 #include <stdint.h>
 namespace waterlevel {
-// Fail-closed freshness gate. now_ms must be a wrapping uint32_t millis clock.
+// Fail-closed freshness gate. now_ms is a wrapping uint32_t millis clock.
 class SampleWatchdog {
  public:
   explicit SampleWatchdog(uint32_t timeout_ms)
-    : timeout_(timeout_ms), last_(0), seen_(false), fault_(true) {}
+    : timeout_(timeout_ms), last_sample_(0), last_clock_(0),
+      sample_seen_(false), clock_seen_(false), fault_(true) {}
   bool configuration_valid() const {
     return timeout_ > 0U && timeout_ < 0x80000000UL;
   }
-  // Half-range ordering accepts normal uint32_t rollover but rejects old timestamps.
+  // Half-range ordering accepts uint32_t rollover and rejects backward time.
   bool accept(uint32_t now_ms, bool sample_valid) {
-    if (!configuration_valid() || !sample_valid ||
-        (seen_ && static_cast<uint32_t>(now_ms - last_) >= 0x80000000UL)) {
+    if (!observe_clock(now_ms) || !sample_valid || !configuration_valid()) {
       fault_ = true;
       return false;
     }
-    last_ = now_ms;
-    seen_ = true;
+    last_sample_ = now_ms;
+    sample_seen_ = true;
     fault_ = false;
     return true;
   }
   bool healthy(uint32_t now_ms) {
-    const uint32_t elapsed = static_cast<uint32_t>(now_ms - last_);
-    if (!configuration_valid() || !seen_ || elapsed >= 0x80000000UL ||
-        elapsed > timeout_) fault_ = true;
+    if (!observe_clock(now_ms) || !configuration_valid() || !sample_seen_ ||
+        static_cast<uint32_t>(now_ms - last_sample_) > timeout_) {
+      fault_ = true;
+    }
     return !fault_;
   }
   bool fault_latched() const { return fault_; }
  private:
-  uint32_t timeout_, last_;
-  bool seen_, fault_;
+  bool observe_clock(uint32_t now_ms) {
+    if (clock_seen_ &&
+        static_cast<uint32_t>(now_ms - last_clock_) >= 0x80000000UL) {
+      return false;
+    }
+    last_clock_ = now_ms;
+    clock_seen_ = true;
+    return true;
+  }
+  uint32_t timeout_, last_sample_, last_clock_;
+  bool sample_seen_, clock_seen_, fault_;
 };
 }
 #endif
