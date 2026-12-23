@@ -4,8 +4,8 @@ namespace waterlevel {
 class PumpRuntimeInterlock {
  public:
   PumpRuntimeInterlock(uint32_t max_run_ms, uint32_t cooldown_ms)
-    : max_run_(max_run_ms), cooldown_(cooldown_ms), running_(false),
-      locked_(false), started_(0), tripped_at_(0) {}
+    : max_run_(max_run_ms), cooldown_(cooldown_ms), started_(0),
+      tripped_at_(0), running_(false), locked_(false) {}
   bool permit(uint32_t now_ms, bool sensor_valid, bool tank_safe, bool request_on) {
     if (!sensor_valid || !tank_safe || max_run_ == 0 ||
         max_run_ >= 0x80000000UL || cooldown_ >= 0x80000000UL) {
