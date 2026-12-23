@@ -1,0 +1,15 @@
+name: Pump runtime interlock
+on:
+  push:
+    branches: [main, "portfolio/**"]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  host-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test (C++11)
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -pedantic cpp/pump_runtime_interlock_test.cpp -o pump-interlock-test
+          ./pump-interlock-test
