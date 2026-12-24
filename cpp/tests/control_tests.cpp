@@ -13,7 +13,7 @@ int main(){
  assert(!m.record(8,30,7).valid);
  assert(m.record(9,50,9).valid);
  assert(!m.record(9,50,9).valid);
- Monitor bad(Settings(0));assert(!bad.record(1,20,1));
+ Monitor bad(Settings(0));assert(!bad.record(1,20,1).valid);
 
  MedianDistanceFilter filter(150);double median=0;
  assert(filter.count()==0);
