@@ -8,7 +8,7 @@ const int TRIGGER_PIN=26,ECHO_PIN=27,PUMP_LED=18;
 const int TRIGGER_PIN=2,ECHO_PIN=3,PUMP_LED=8;
 #endif
 const double TANK_HEIGHT_CM=100.0;
-waterlevel::Monitor monitor(waterlevel::Settings(TANK_HEIGHT_CM));
+waterlevel::Monitor monitor{waterlevel::Settings(TANK_HEIGHT_CM)};
 void setup(){
  Serial.begin(115200);pinMode(TRIGGER_PIN,OUTPUT);pinMode(ECHO_PIN,INPUT);
  pinMode(PUMP_LED,OUTPUT);digitalWrite(PUMP_LED,LOW);
